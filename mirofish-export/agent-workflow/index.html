@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiroFish Agent Workflow — v9 Fixes Applied</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0e1a;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 24px 40px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+  }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  header p { font-size: 12px; color: #64748b; }
+
+  .legend {
+    display: flex; gap: 20px; padding: 12px 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94a3b8; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  #canvas { width: 100%; overflow: auto; }
+
+  /* Node styles */
+  .node-group { cursor: default; }
+  .node-group:hover .node-rect { filter: brightness(1.15); }
+
+  .node-rect { rx: 10; ry: 10; stroke-width: 1.5; }
+  .node-title { font-size: 12px; font-weight: 700; fill: #f1f5f9; }
+  .node-sub { font-size: 10px; fill: #94a3b8; }
+  .node-badge { font-size: 9px; font-weight: 600; }
+  .node-badge-rect { rx: 4; ry: 4; }
+
+  /* Arrow styles */
+  .edge-path { fill: none; stroke-width: 1.5; }
+  .edge-label { font-size: 9px; fill: #64748b; }
+
+  /* Section headers */
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; fill: #475569; }
+  .section-bg { rx: 12; ry: 12; }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed; pointer-events: none;
+    background: #1e293b; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 11px; line-height: 1.6; max-width: 260px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0; transition: opacity 0.15s;
+    z-index: 100;
+  }
+  #tooltip strong { font-size: 12px; color: #f1f5f9; display: block; margin-bottom: 4px; }
+  #tooltip .t-item { color: #94a3b8; }
+  #tooltip .t-val { color: #e2e8f0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>MiroFish Market Simulation — Agent Workflow</h1>
+    <p>5,500 agents · 502 S&P 500 stocks · 60-month closed feedback loop · <span style="color:#22c55e">✓ 9 workflow fixes applied</span></p>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div> Data Inputs</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#0ea5e9"></div> MiroFish Agents (500)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div> Community Agents (5,000)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Price Formation</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div> Simulation Output</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div> Thesis Engine</div>
+</div>
+
+<div id="canvas">
+  <svg id="diagram"></svg>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+const W = Math.max(window.innerWidth, 1200);
+const H = 1380;
+
+const svg = d3.select("#diagram")
+  .attr("width", W)
+  .attr("height", H)
+  .attr("viewBox", `0 0 ${W} ${H}`);
+
+// Defs
+const defs = svg.append("defs");
+
+// Arrow markers
+const arrowColors = {
+  data:      "#6366f1",
+  mirofish:  "#0ea5e9",
+  community: "#22c55e",
+  price:     "#f59e0b",
+  output:    "#ef4444",
+  thesis:    "#8b5cf6",
+  feedback:  "#475569",
+  neutral:   "#334155",
+};
+
+Object.entries(arrowColors).forEach(([id, color]) => {
+  defs.append("marker")
+    .attr("id", `arrow-${id}`)
+    .attr("markerWidth", 8).attr("markerHeight", 8)
+    .attr("refX", 6).attr("refY", 3)
+    .attr("orient", "auto")
+    .append("polygon")
+      .attr("points", "0 0, 6 3, 0 6")
+      .attr("fill", color).attr("opacity", 0.8);
+});
+
+// Gradient helper
+function addGrad(id, c1, c2, vertical=false) {
+  const g = defs.append("linearGradient")
+    .attr("id", id)
+    .attr("x1", 0).attr("y1", 0)
+    .attr("x2", vertical ? 0 : 1).attr("y2", vertical ? 1 : 0);
+  g.append("stop").attr("offset", "0%").attr("stop-color", c1).attr("stop-opacity", 0.9);
+  g.append("stop").attr("offset", "100%").attr("stop-color", c2).attr("stop-opacity", 0.9);
+}
+addGrad("grad-data", "#4f46e5", "#6366f1");
+addGrad("grad-mf", "#0369a1", "#0ea5e9");
+addGrad("grad-cm", "#15803d", "#22c55e");
+addGrad("grad-price", "#b45309", "#f59e0b");
+addGrad("grad-out", "#b91c1c", "#ef4444");
+addGrad("grad-thesis", "#6d28d9", "#8b5cf6");
+addGrad("grad-macro", "#0e7490", "#22d3ee");
+
+// ── NODE DEFINITIONS ──────────────────────────────────────────────
+const cx = W / 2;
+
+const nodes = [
+  // ─── INPUT LAYER ───
+  {
+    id: "sp500",
+    x: cx - 420, y: 60, w: 200, h: 72,
+    fill: "url(#grad-data)", stroke: "#6366f1",
+    title: "S&P 500 Universe",
+    sub: "502 stocks · sectors · betas",
+    badge: "DATA",
+    badgeColor: "#4338ca",
+    tooltip: {
+      title: "S&P 500 Stock Universe",
+      items: [
+        ["Stocks", "502 constituents"],
+        ["Sectors", "11 GICS sectors"],
+        ["Beta range", "0.30 – 2.20 (continuous)"],
+        ["Market caps", "Mega / Large / Mid / Small"],
+        ["Source", "sp500_stock_universe.json"],
+      ]
+    }
+  },
+  {
+    id: "fundamentals",
+    x: cx - 200, y: 60, w: 200, h: 72,
+    fill: "url(#grad-data)", stroke: "#6366f1",
+    title: "Fundamentals",
+    sub: "P/E · margins · ROE · debt",
+    badge: "DATA",
+    badgeColor: "#4338ca",
+    tooltip: {
+      title: "Financial Fundamentals",
+      items: [
+        ["Coverage", "498 stocks"],
+        ["Metrics", "P/E, P/S, gross margin, net margin, operating margin"],
+        ["Also", "Debt/equity, ROE, FCF yield"],
+        ["Source", "sp500_fundamentals.json"],
+      ]
+    }
+  },
+  {
+    id: "prices",
+    x: cx + 20, y: 60, w: 200, h: 72,
+    fill: "url(#grad-data)", stroke: "#6366f1",
+    title: "Current Prices",
+    sub: "510 tickers · as of Mar 2026",
+    badge: "DATA",
+    badgeColor: "#4338ca",
+    tooltip: {
+      title: "Live Market Prices",
+      items: [
+        ["Tickers", "510 current S&P 500 prices"],
+        ["Date", "March 2026"],
+        ["Usage", "Simulation starting prices"],
+        ["Source", "sp500_current_prices.json"],
+      ]
+    }
+  },
+  {
+    id: "census",
+    x: cx + 240, y: 60, w: 200, h: 72,
+    fill: "url(#grad-data)", stroke: "#6366f1",
+    title: "Census Demographics",
+    sub: "31,291 US towns · income · pop",
+    badge: "DATA",
+    badgeColor: "#4338ca",
+    tooltip: {
+      title: "US Census Data",
+      items: [
+        ["Towns", "31,291 Census-derived agents"],
+        ["Fields", "Population, median income, region"],
+        ["Drives", "Community agent risk tolerance, trade frequency"],
+        ["Region split", "Northeast / Midwest / South / West"],
+      ]
+    }
+  },
+
+  // ─── MACRO LAYER ───
+  {
+    id: "macro",
+    x: cx - 130, y: 200, w: 260, h: 80,
+    fill: "url(#grad-macro)", stroke: "#22d3ee",
+    title: "Macro Environment",
+    sub: "7-regime drift · vol · sector rotation",
+    badge: "MACRO",
+    badgeColor: "#0e7490",
+    tooltip: {
+      title: "Macro Environment",
+      items: [
+        ["✓ Fix 4", "Stochastic Markov transitions — each sim run gets a unique macro path"],
+        ["Regimes", "7 states: bull/peak/correction/bottom/recovery/expansion/mature"],
+        ["Drift range", "−0.012 to +0.010 / month"],
+        ["Vol regimes", "0.5× to 2.5×"],
+        ["Sector cycles", "11 sector rotation cycles (30mo + 15mo harmonics)"],
+        ["Shocks", "Fat-tailed t(df=4) random shocks"],
+      ]
+    }
+  },
+
+  // ─── MIROFISH LAYER ───
+  {
+    id: "mf-personas",
+    x: cx - 520, y: 350, w: 220, h: 90,
+    fill: "url(#grad-mf)", stroke: "#0ea5e9",
+    title: "LLM Persona Engine",
+    sub: "500 agents · Claude-generated",
+    badge: "MIROFISH",
+    badgeColor: "#0369a1",
+    tooltip: {
+      title: "LLM Persona Generation",
+      items: [
+        ["Agent count", "500 MiroFish institutional agents"],
+        ["Generation", "Claude Haiku 4.5 — unique backstory per agent"],
+        ["Profiles", "Risk: aggressive/moderate/conservative"],
+        ["Styles", "Active day / swing / position / buy-and-hold / passive"],
+        ["Philosophy", "Growth / value / blend / income"],
+        ["Social", "Follower / leader / independent / contrarian"],
+      ]
+    }
+  },
+  {
+    id: "mf-params",
+    x: cx - 520, y: 480, w: 220, h: 110,
+    fill: "url(#grad-mf)", stroke: "#0ea5e9",
+    title: "Independent Parameters",
+    sub: "7 behavioral dims · all decoupled",
+    badge: "MIROFISH",
+    badgeColor: "#0369a1",
+    tooltip: {
+      title: "Agent Behavioral Parameters",
+      items: [
+        ["Risk tolerance", "Beta(2,2) distribution · indep."],
+        ["Momentum sensitivity", "Beta(2,3) · chases price trends"],
+        ["Herd susceptibility", "Beta(2,2.5) · copies other agents"],
+        ["Contrarian tendency", "Beta(1.5,4) · bets against crowd"],
+        ["Loss aversion", "LogNormal(0.85, 0.35) · avg=2.5×"],
+        ["Reaction speed", "Beta(3,2) · how fast agent responds"],
+        ["Attention span", "Gamma(3,3) · lookback window (3-24mo)"],
+      ]
+    }
+  },
+  {
+    id: "mf-signals",
+    x: cx - 280, y: 390, w: 220, h: 130,
+    fill: "url(#grad-mf)", stroke: "#0ea5e9",
+    title: "MiroFish Signal Builder",
+    sub: "8 signal components combined",
+    badge: "MIROFISH",
+    badgeColor: "#0369a1",
+    tooltip: {
+      title: "MiroFish Signal Components",
+      items: [
+        ["Momentum", "lookback_ret × momentum_sensitivity × reaction_speed"],
+        ["Herd", "crowd_sentiment × herd_susceptibility"],
+        ["Contrarian", "−crowd_sentiment × contrarian_tendency"],
+        ["Macro", "macro.drift × risk_tolerance × 20"],
+        ["Sector pref", "sector_preference_matrix × 0.3"],
+        ["Earnings", "earnings_surprise × reaction_speed × 1.5"],
+        ["Fear/greed", "(greed − fear) × 0.2"],
+        ["Noise", "N(0, 0.15) × (1 − risk_tolerance×0.3)"],
+      ]
+    }
+  },
+  {
+    id: "mf-stance",
+    x: cx - 280, y: 560, w: 220, h: 90,
+    fill: "url(#grad-mf)", stroke: "#0ea5e9",
+    title: "Stance Assignment",
+    sub: "4-tier · type-specific · inertia",
+    badge: "MIROFISH",
+    badgeColor: "#0369a1",
+    tooltip: {
+      title: "4-Tier Stance System",
+      items: [
+        ["Bullish", "signal > 0.12 (momentum/growth-led)"],
+        ["Neutral", "signal 0.02 – 0.12"],
+        ["Cautious", "signal −0.08 – 0.02 (risk-averse-led)"],
+        ["Bearish", "signal < −0.08 (contrarian/value-led)"],
+        ["Inertia", "Type-specific switch rates: momentum=50%, value=12%"],
+        ["Cap", "Safety net at 75% concentration"],
+      ]
+    }
+  },
+
+  // ─── COMMUNITY LAYER ───
+  {
+    id: "cm-build",
+    x: cx + 60, y: 350, w: 220, h: 90,
+    fill: "url(#grad-cm)", stroke: "#22c55e",
+    title: "Community Agent Builder",
+    sub: "5,000 sample of 30,791 towns",
+    badge: "COMMUNITY",
+    badgeColor: "#15803d",
+    tooltip: {
+      title: "Community Agent Construction",
+      items: [
+        ["Total agents", "30,791 Census-derived towns"],
+        ["Simulation sample", "5,000 stratified sample"],
+        ["Population scaling", "Each sampled agent scales ×6.15"],
+        ["Region distribution", "Northeast / Midwest / South / West"],
+        ["Sector bias", "Inherited from local economic base"],
+      ]
+    }
+  },
+  {
+    id: "cm-behavior",
+    x: cx + 60, y: 480, w: 220, h: 110,
+    fill: "url(#grad-cm)", stroke: "#22c55e",
+    title: "Behavioral Differentiation",
+    sub: "type-aware · 6 agent archetypes",
+    badge: "COMMUNITY",
+    badgeColor: "#15803d",
+    tooltip: {
+      title: "Community Agent Archetypes",
+      items: [
+        ["Momentum traders", "High momentum sensitivity, fast switching (50%)"],
+        ["Value investors", "Low momentum, slow switching (12%), P/E-focused"],
+        ["Growth investors", "High risk tolerance, positive macro bias"],
+        ["Risk-averse", "Prefers cautious stance, high loss aversion"],
+        ["Contrarian", "Opposes crowd, activates when consensus >60%"],
+        ["Blend", "Balanced parameters, moderate switching (25%)"],
+      ]
+    }
+  },
+  {
+    id: "cm-signals",
+    x: cx + 300, y: 420, w: 220, h: 90,
+    fill: "url(#grad-cm)", stroke: "#22c55e",
+    title: "Community Signal",
+    sub: "follows MiroFish regional consensus",
+    badge: "COMMUNITY",
+    badgeColor: "#15803d",
+    tooltip: {
+      title: "Community Signal Logic",
+      items: [
+        ["✓ Fix 2", "Each archetype has an independent signal — not derived from MiroFish"],
+        ["✓ Fix 5", "Sector bias from Census occupation → GICS mapping (regional industry data)"],
+        ["✓ Fix 6", "MiroFish herd weight reduced 0.4 → 0.2 (community now more independent)"],
+        ["Herd input (reduced)", "MiroFish consensus × herd_susceptibility × 0.2 (was 0.4)"],
+        ["Contrarian", "−MiroFish signal × contrarian_tendency × 0.15"],
+        ["Momentum", "Stock lookback return × momentum × 0.2"],
+        ["Sector bias", "Pre-built sector_bias matrix from Census data"],
+        ["Trade filter", "Only cm_freq fraction of agents trade each month"],
+      ]
+    }
+  },
+
+  // ─── WEIGHTING ───
+  {
+    id: "weighting",
+    x: cx - 110, y: 700, w: 220, h: 80,
+    fill: "#1e293b", stroke: "#334155",
+    title: "Population Weighting",
+    sub: "log₁e(population) normalization",
+    badge: "AGGREGATE",
+    badgeColor: "#334155",
+    tooltip: {
+      title: "Agent Weight Calculation",
+      items: [
+        ["MiroFish weight", "log₁(population) × 3.0  →  ~7% of total"],
+        ["Community weight", "log₁(population × scale)  →  ~93% total"],
+        ["Normalization", "Weights sum to 1.0 across all 5,500 agents"],
+        ["Effect", "Large cities have more weight, but log dampens extremes"],
+      ]
+    }
+  },
+
+  // ─── PRICE FORMATION ───
+  {
+    id: "price-form",
+    x: cx - 160, y: 840, w: 320, h: 120,
+    fill: "url(#grad-price)", stroke: "#f59e0b",
+    title: "Price Formation Engine",
+    sub: "Factor model · per stock · per month",
+    badge: "CLOSED LOOP",
+    badgeColor: "#92400e",
+    tooltip: {
+      title: "V6 Factor Model",
+      items: [
+        ["✓ Fix 3", "Quality drift Qᵢ added — top stocks drift +0.15%/mo from fundamentals"],
+        ["Formula", "Rᵢ = βᵢ×Mₜ + Sₛₑ꜀ₜ + Dₐ + εᵢₜ + Qᵢ"],
+        ["Market factor Mₜ", "macro.drift + t(df=4) × 0.018 × vol_regime"],
+        ["Sector factor Sₛₑ꜀ₜ", "Sector rotation cycle × 0.7"],
+        ["Agent demand Dₐ", "Σ(agent_signal × weight) × 0.005"],
+        ["Idiosyncratic εᵢₜ", "t(df=4) × monthly_vol × (0.30 + 0.10β)"],
+        ["Skew", "Negative draws amplified 1.3× → skewness ≈ −0.96"],
+        ["GARCH", "vol_state update each month for vol clustering"],
+        ["Volume", "base × (0.4 + vol_ratio×2.5) × spike on selloffs"],
+      ]
+    }
+  },
+
+  // ─── FEEDBACK LOOP ───
+  {
+    id: "feedback",
+    x: cx + 200, y: 840, w: 180, h: 80,
+    fill: "#1e293b", stroke: "#475569",
+    title: "Market State Update",
+    sub: "prices → agents next month",
+    badge: "FEEDBACK",
+    badgeColor: "#334155",
+    tooltip: {
+      title: "Closed Feedback Loop",
+      items: [
+        ["Market return", "Cap-weighted index from all 502 stocks"],
+        ["Fear/greed", "Updates based on mkt_ret_1m threshold (±1.5%)"],
+        ["Crowd sentiment", "(n_bull − n_bear) / n_agents"],
+        ["Regional sentiment", "Exponential smooth of regional agent stance"],
+        ["Frequency", "Every month × 60 months"],
+      ]
+    }
+  },
+
+  // ─── OUTPUT ───
+  {
+    id: "sim-output",
+    x: cx - 340, y: 1020, w: 200, h: 80,
+    fill: "url(#grad-out)", stroke: "#ef4444",
+    title: "Simulation Output",
+    sub: "502 stock paths · 61 months",
+    badge: "OUTPUT",
+    badgeColor: "#991b1b",
+    tooltip: {
+      title: "Simulation Results",
+      items: [
+        ["Stock prices", "502 monthly price paths (61 points each)"],
+        ["Volumes", "Monthly volume, correlates with |return|"],
+        ["Metrics", "Total return, annualized vol, Sharpe, max drawdown"],
+        ["Stance history", "Month-by-month bullish/neutral/cautious/bearish %"],
+        ["Index", "Cap-weighted market index (derived from stocks)"],
+      ]
+    }
+  },
+  {
+    id: "backtest",
+    x: cx - 110, y: 1020, w: 200, h: 80,
+    fill: "url(#grad-out)", stroke: "#ef4444",
+    title: "Backtest Engine",
+    sub: "3 periods · real prices · correlation",
+    badge: "OUTPUT",
+    badgeColor: "#991b1b",
+    tooltip: {
+      title: "Backtest Comparison",
+      items: [
+        ["Periods", "2011-16, 2016-21, 2021-26"],
+        ["Market corr", "0.64 – 0.90 across periods"],
+        ["Direction acc", "61 – 88% per stock"],
+        ["Engines", "Original / Final Optimized / Realistic"],
+        ["Real prices", "Fetched via Perplexity Finance API"],
+      ]
+    }
+  },
+  {
+    id: "dashboard",
+    x: cx + 120, y: 1020, w: 200, h: 80,
+    fill: "url(#grad-out)", stroke: "#ef4444",
+    title: "Live Dashboards",
+    sub: "2 React apps · Recharts · S3",
+    badge: "OUTPUT",
+    badgeColor: "#991b1b",
+    tooltip: {
+      title: "Dashboard Apps",
+      items: [
+        ["Forward sim", "Market index · sectors · agent behavior · regional"],
+        ["Backtest", "3 engine toggle · fan charts · scatter plots"],
+        ["MiroFish AI tab", "Stance history · persona cards · monthly decisions"],
+        ["Tech", "React + Recharts · Vite · deployed on S3"],
+      ]
+    }
+  },
+
+  // ─── THESIS ENGINE ───
+  {
+    id: "thesis",
+    x: cx - 110, y: 1160, w: 220, h: 110,
+    fill: "url(#grad-thesis)", stroke: "#8b5cf6",
+    title: "Thesis Engine",
+    sub: "any S&P 500 ticker on demand",
+    badge: "THESIS",
+    badgeColor: "#5b21b6",
+    tooltip: {
+      title: "Investment Thesis Generator",
+      items: [
+        ["Input", "Sim price path → momentum, vol, beta, price target"],
+        ["✓ Fix 1", "500 Monte Carlo paths (was 30) — P25/P75 targets now stable (<2% variance across runs)"],
+        ["Cases", "Bull (P75) / Base (P50) / Bear (P25)"],
+        ["Risk", "Sharpe, 95% VaR, median drawdown, stop-loss"],
+        ["Catalysts", "Earnings, FOMC, inflection points, risk levels"],
+        ["✓ Fix 7", "Backtest context: 0.64-0.97 correlation is index-level, not per-stock accuracy"],
+        ["✓ Fix 8", "Scope disclosure: all risk metrics calibrated to 12-month horizon"],
+        ["✓ Fix 9", "All 502 simulated stocks have theses (was 10 hardcoded)"],
+        ["Search", "Any S&P 500 ticker — 502 stocks pre-generated, others on demand"],
+      ]
+    }
+  },
+];
+
+// ── EDGES ──────────────────────────────────────────────────────────
+const edges = [
+  // Data → macro/agents
+  { from: "sp500",         to: "macro",       color: arrowColors.data,      label: "betas · sectors" },
+  { from: "fundamentals",  to: "macro",       color: arrowColors.data,      label: "margins · PE" },
+  { from: "prices",        to: "mf-signals",  color: arrowColors.data,      label: "start prices" },
+  { from: "census",        to: "cm-build",    color: arrowColors.data,      label: "pop · income" },
+  { from: "fundamentals",  to: "mf-signals",  color: arrowColors.data,      label: "quality score" },
+
+  // Macro → agents
+  { from: "macro",         to: "mf-signals",  color: arrowColors.mirofish,  label: "drift · vol · sector" },
+  { from: "macro",         to: "cm-signals",  color: arrowColors.community, label: "drift · vol" },
+
+  // MiroFish chain
+  { from: "mf-personas",   to: "mf-params",   color: arrowColors.mirofish,  label: "investment style" },
+  { from: "mf-params",     to: "mf-signals",  color: arrowColors.mirofish,  label: "7 dims" },
+  { from: "mf-signals",    to: "mf-stance",   color: arrowColors.mirofish,  label: "avg signal" },
+
+  // Community chain
+  { from: "cm-build",      to: "cm-behavior", color: arrowColors.community, label: "archetype assign" },
+  { from: "cm-behavior",   to: "cm-signals",  color: arrowColors.community, label: "type-weighted" },
+
+  // Regional signal: MiroFish → community
+  { from: "mf-stance",     to: "cm-signals",  color: arrowColors.mirofish,  label: "regional consensus" },
+
+  // Both → weighting
+  { from: "mf-stance",     to: "weighting",   color: arrowColors.mirofish,  label: "signal × weight" },
+  { from: "cm-signals",    to: "weighting",   color: arrowColors.community, label: "signal × weight" },
+
+  // Weighting → price
+  { from: "weighting",     to: "price-form",  color: arrowColors.price,     label: "net demand" },
+  { from: "macro",         to: "price-form",  color: arrowColors.price,     label: "market factor" },
+
+  // Price formation
+  { from: "price-form",    to: "sim-output",  color: arrowColors.output,    label: "502 paths" },
+  { from: "price-form",    to: "feedback",    color: arrowColors.feedback,  label: "new prices" },
+
+  // Feedback loop
+  { from: "feedback",      to: "mf-signals",  color: arrowColors.feedback,  label: "next month" },
+  { from: "feedback",      to: "cm-signals",  color: arrowColors.feedback,  label: "next month" },
+
+  // Outputs
+  { from: "sim-output",    to: "backtest",    color: arrowColors.output,    label: "sim paths" },
+  { from: "sim-output",    to: "dashboard",   color: arrowColors.output,    label: "all data" },
+  { from: "sim-output",    to: "thesis",      color: arrowColors.thesis,    label: "price path" },
+  { from: "backtest",      to: "dashboard",   color: arrowColors.output,    label: "comparison" },
+];
+
+// ── DRAW SECTIONS ──────────────────────────────────────────────────
+const sections = [
+  { label: "DATA INPUTS", x: cx-470, y: 30, w: 580, h: 120, color: "#1e293b" },
+  { label: "MACRO ENVIRONMENT", x: cx-180, y: 170, w: 360, h: 110, color: "#0f172a" },
+  { label: "MIROFISH INSTITUTIONAL AGENTS (500)", x: cx-570, y: 320, w: 560, h: 370, color: "#0c1a2e" },
+  { label: "COMMUNITY RETAIL AGENTS (5,000 sample)", x: cx+10,  y: 320, w: 560, h: 250, color: "#0c1f0c" },
+  { label: "SIGNAL AGGREGATION", x: cx-160, y: 670, w: 320, h: 110, color: "#0f172a" },
+  { label: "PRICE FORMATION (CLOSED FEEDBACK LOOP)", x: cx-210, y: 810, w: 460, h: 160, color: "#1a0f00" },
+  { label: "OUTPUTS", x: cx-390, y: 990, w: 760, h: 120, color: "#1a0000" },
+  { label: "THESIS ENGINE", x: cx-160, y: 1130, w: 320, h: 160, color: "#120a2e" },
+];
+
+sections.forEach(s => {
+  svg.append("rect")
+    .attr("class", "section-bg")
+    .attr("x", s.x).attr("y", s.y)
+    .attr("width", s.w).attr("height", s.h)
+    .attr("fill", s.color)
+    .attr("stroke", "rgba(255,255,255,0.04)")
+    .attr("stroke-width", 1);
+  svg.append("text")
+    .attr("class", "section-label")
+    .attr("x", s.x + 12).attr("y", s.y + 18)
+    .text(s.label);
+});
+
+// ── BUILD NODE LOOKUP ──────────────────────────────────────────────
+const nodeMap = {};
+nodes.forEach(n => { nodeMap[n.id] = n; });
+
+function nodeCenter(id) {
+  const n = nodeMap[id];
+  return { x: n.x + n.w/2, y: n.y + n.h/2 };
+}
+
+// ── DRAW EDGES ────────────────────────────────────────────────────
+edges.forEach(e => {
+  const s = nodeMap[e.from], t = nodeMap[e.to];
+  if (!s || !t) return;
+  const sx = s.x + s.w/2, sy = s.y + s.h;
+  const tx = t.x + t.w/2, ty = t.y;
+
+  // Smart path routing
+  let path;
+  const dx = tx - sx, dy = ty - sy;
+
+  if (Math.abs(dy) < 20) {
+    // Near-horizontal
+    const midY = (sy + ty) / 2;
+    path = `M ${sx},${sy} C ${sx},${sy+40} ${tx},${ty-40} ${tx},${ty}`;
+  } else if (Math.abs(dx) < 30) {
+    // Vertical
+    const cy1 = sy + dy * 0.4;
+    const cy2 = ty - dy * 0.4;
+    path = `M ${sx},${sy} C ${sx},${cy1} ${tx},${cy2} ${tx},${ty}`;
+  } else {
+    // Curved
+    const mid = (sy + ty) / 2;
+    path = `M ${sx},${sy} C ${sx},${mid} ${tx},${mid} ${tx},${ty}`;
+  }
+
+  // Feedback loop: draw from right side of feedback to top of signal
+  if (e.from === "feedback") {
+    const fNode = nodeMap["feedback"];
+    const fCx = fNode.x;
+    const fMy = fNode.y + fNode.h/2;
+    const tNode = nodeMap[e.to];
+    const tEx = tNode.x + tNode.w/2;
+    const tEy = tNode.y;
+    const rightX = fNode.x + fNode.w + 60;
+    path = `M ${fCx},${fMy} L ${fCx - 40},${fMy} L ${fCx - 40},${tEy - 20} L ${tEx},${tEy - 20} L ${tEx},${tEy}`;
+  }
+
+  svg.append("path")
+    .attr("class", "edge-path")
+    .attr("d", path)
+    .attr("stroke", e.color)
+    .attr("stroke-opacity", 0.55)
+    .attr("marker-end", `url(#arrow-${Object.entries(arrowColors).find(([k,v]) => v === e.color)?.[0] || 'neutral'})`);
+
+  // Label midpoint
+  if (e.label) {
+    const lx = (sx + tx) / 2;
+    const ly = (sy + ty) / 2;
+    svg.append("text")
+      .attr("class", "edge-label")
+      .attr("x", lx + 4).attr("y", ly - 3)
+      .text(e.label);
+  }
+});
+
+// ── DRAW NODES ────────────────────────────────────────────────────
+const tooltip = d3.select("#tooltip");
+
+nodes.forEach(n => {
+  const g = svg.append("g")
+    .attr("class", "node-group")
+    .on("mousemove", function(event) {
+      if (!n.tooltip) return;
+      let html = `<strong>${n.tooltip.title}</strong>`;
+      n.tooltip.items.forEach(([k, v]) => {
+        html += `<div class="t-item">${k}: <span class="t-val">${v}</span></div>`;
+      });
+      tooltip.html(html)
+        .style("left", (event.clientX + 14) + "px")
+        .style("top", (event.clientY - 10) + "px")
+        .style("opacity", 1);
+    })
+    .on("mouseleave", () => tooltip.style("opacity", 0));
+
+  g.append("rect")
+    .attr("class", "node-rect")
+    .attr("x", n.x).attr("y", n.y)
+    .attr("width", n.w).attr("height", n.h)
+    .attr("fill", n.fill)
+    .attr("stroke", n.stroke)
+    .attr("stroke-opacity", 0.7);
+
+  // Badge
+  const badgeW = n.badge.length * 7 + 10;
+  g.append("rect")
+    .attr("class", "node-badge-rect")
+    .attr("x", n.x + 8).attr("y", n.y - 9)
+    .attr("width", badgeW).attr("height", 16)
+    .attr("fill", n.badgeColor)
+    .attr("opacity", 0.9);
+
+  g.append("text")
+    .attr("class", "node-badge")
+    .attr("x", n.x + 8 + badgeW/2).attr("y", n.y + 3)
+    .attr("text-anchor", "middle")
+    .attr("fill", "#fff")
+    .text(n.badge);
+
+  // Title
+  g.append("text")
+    .attr("class", "node-title")
+    .attr("x", n.x + n.w/2).attr("y", n.y + 26)
+    .attr("text-anchor", "middle")
+    .text(n.title);
+
+  // Sub (wrap if needed)
+  const lines = n.sub.split(" · ");
+  if (lines.length <= 2) {
+    g.append("text")
+      .attr("class", "node-sub")
+      .attr("x", n.x + n.w/2).attr("y", n.y + 42)
+      .attr("text-anchor", "middle")
+      .text(n.sub);
+  } else {
+    g.append("text").attr("class", "node-sub")
+      .attr("x", n.x + n.w/2).attr("y", n.y + 42)
+      .attr("text-anchor", "middle")
+      .text(lines.slice(0, 2).join(" · "));
+    g.append("text").attr("class", "node-sub")
+      .attr("x", n.x + n.w/2).attr("y", n.y + 56)
+      .attr("text-anchor", "middle")
+      .text(lines.slice(2).join(" · "));
+  }
+});
+
+// ── ANNOTATE FEEDBACK LOOP ────────────────────────────────────────
+svg.append("text")
+  .attr("x", cx + 420).attr("y", 780)
+  .attr("fill", "#475569").attr("font-size", 10)
+  .attr("text-anchor", "middle")
+  .text("← FEEDBACK LOOP (60 months) →");
+
+// ── STATS ROW ────────────────────────────────────────────────────
+const stats = [
+  { label: "Total Agents", value: "5,500" },
+  { label: "MiroFish", value: "500" },
+  { label: "Community", value: "5,000" },
+  { label: "US Population Represented", value: "331M" },
+  { label: "Stocks Simulated", value: "502" },
+  { label: "Simulation Period", value: "60 months" },
+  { label: "Monte Carlo Paths", value: "500" },
+  { label: "Market Correlation (backtest)", value: "0.66" },
+];
+
+const statY = H - 32;
+const statW = W / stats.length;
+stats.forEach((s, i) => {
+  const sx = i * statW + statW/2;
+  svg.append("rect")
+    .attr("x", i * statW).attr("y", statY - 24)
+    .attr("width", statW).attr("height", 50)
+    .attr("fill", i % 2 === 0 ? "#0f172a" : "#0a0e1a");
+  svg.append("text")
+    .attr("x", sx).attr("y", statY - 8)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 9).attr("fill", "#475569")
+    .text(s.label.toUpperCase());
+  svg.append("text")
+    .attr("x", sx).attr("y", statY + 12)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 14).attr("font-weight", 700)
+    .attr("fill", "#e2e8f0")
+    .text(s.value);
+});
+</script>
+</body>
+</html>

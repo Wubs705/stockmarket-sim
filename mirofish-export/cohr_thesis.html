@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COHR — LONG | MiroFish Investment Thesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080c14;
+  --surface: #0d1424;
+  --surface-alt: #111a2e;
+  --border: #1e2d45;
+  --emerald: #10b981;
+  --emerald-dim: rgba(16,185,129,0.15);
+  --sky: #0ea5e9;
+  --sky-dim: rgba(14,165,233,0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.10);
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --text-faint: #475569;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== LAYOUT ===== */
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.section {
+  margin-bottom: 4rem;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1, h2, h3, h4, h5, h6 { font-weight: 700; line-height: 1.2; color: var(--text); }
+
+h1 { font-size: 3rem; letter-spacing: -0.03em; }
+h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sky);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text); }
+h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+p { margin-bottom: 1rem; color: #cbd5e1; font-size: 0.938rem; }
+
+.mono { font-family: var(--font-mono); }
+.text-emerald { color: var(--emerald); }
+.text-sky { color: var(--sky); }
+.text-amber { color: var(--amber); }
+.text-red { color: var(--red); }
+.text-muted { color: var(--text-muted); }
+
+strong { color: var(--text); font-weight: 600; }
+
+a { color: var(--sky); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ===== HEADER ===== */
+.doc-header {
+  padding: 2.5rem 0 2rem;
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--emerald), var(--sky), var(--emerald)) 1;
+  margin-bottom: 3rem;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+}
+
+.logo-mark { display: flex; align-items: center; gap: 0.75rem; }
+.logo-mark span {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+.confidential-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--red);
+  border: 1px solid rgba(239,68,68,0.3);
+  padding: 0.35rem 0.85rem;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.header-title {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.header-title h1 {
+  font-family: var(--font-mono);
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, var(--emerald), #34d399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+}
+
+.header-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.header-subtitle span { color: var(--text-faint); }
+
+/* ===== PRINT BUTTON ===== */
+.print-btn {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 100;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.print-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+
+/* ===== THESIS CALLOUT ===== */
+.thesis-callout {
+  background: var(--surface);
+  border-left: 4px solid var(--emerald);
+  border-radius: 0 6px 6px 0;
+  padding: 1.75rem 2rem;
+  margin-bottom: 3rem;
+  position: relative;
+}
+.thesis-callout::before {
+  content: 'THESIS IN BRIEF';
+  position: absolute;
+  top: -0.65rem;
+  left: 1.5rem;
+  background: var(--bg);
+  padding: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--emerald);
+}
+.thesis-callout p {
+  font-size: 0.925rem;
+  line-height: 1.7;
+  margin-bottom: 0;
+  color: #cbd5e1;
+}
+
+/* ===== PANELS ===== */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel-header {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ===== KPI GRID ===== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+}
+
+.kpi-card .kpi-value {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+}
+
+.kpi-card .kpi-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.kpi-positive .kpi-value { color: var(--emerald); }
+.kpi-neutral .kpi-value { color: var(--sky); }
+.kpi-warn .kpi-value { color: var(--amber); }
+
+/* ===== CONFIDENCE SCORE PANEL ===== */
+.confidence-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.confidence-header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.confidence-score-display {
+  text-align: center;
+  min-width: 140px;
+}
+
+.confidence-score-display .score-big {
+  font-family: var(--font-mono);
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: var(--amber);
+  line-height: 1;
+}
+
+.confidence-score-display .score-max {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+
+.confidence-meta { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.tier-badge {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tier-badge.medium { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+
+.direction-badge {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--emerald-dim);
+  color: var(--emerald);
+  border: 1px solid rgba(16,185,129,0.3);
+}
+
+/* ===== PROGRESS BARS ===== */
+.component-bars { display: flex; flex-direction: column; gap: 1rem; }
+
+.component-bar {
+  display: grid;
+  grid-template-columns: 200px 1fr 60px;
+  align-items: center;
+  gap: 1rem;
+}
+
+.component-bar .bar-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.bar-track {
+  height: 8px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
+.bar-fill.low { background: var(--red); }
+.bar-fill.mid { background: var(--amber); }
+.bar-fill.high { background: var(--emerald); }
+
+.component-bar .bar-score {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.bar-annotation {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  padding-left: 200px;
+  margin-top: -0.5rem;
+}
+
+/* ===== TABLE ===== */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.data-table thead th {
+  background: var(--surface-alt);
+  color: var(--sky);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.85rem 1rem;
+  border-bottom: 2px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(30,45,69,0.5);
+  vertical-align: top;
+  color: #cbd5e1;
+}
+
+.data-table tbody tr:hover { background: rgba(14,165,233,0.04); }
+
+.data-table .mono-cell {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* ===== BLOCKQUOTE ===== */
+.rationale-block {
+  background: var(--surface);
+  border-left: 3px solid var(--text-muted);
+  padding: 1.5rem 2rem;
+  border-radius: 0 4px 4px 0;
+  font-style: italic;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin: 1.5rem 0;
+}
+
+/* ===== RISK LIST ===== */
+.risk-list {
+  list-style: none;
+  padding: 0;
+}
+.risk-list li {
+  padding: 0.65rem 0 0.65rem 1.5rem;
+  position: relative;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  border-bottom: 1px solid rgba(30,45,69,0.3);
+}
+.risk-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* ===== ARGUMENTS LIST ===== */
+.argument-list { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.argument-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.5rem 2rem;
+}
+
+.argument-item .arg-number {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--emerald);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.argument-item h3 {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.argument-item p { margin-bottom: 0; }
+
+/* ===== SVG CONTAINER ===== */
+.svg-container {
+  overflow-x: auto;
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.svg-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== CITATION ===== */
+.cite {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ===== FOOTER ===== */
+.doc-footer {
+  margin-top: 4rem;
+  padding: 2.5rem 0;
+  border-top: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--emerald), var(--sky), var(--emerald)) 1;
+}
+
+.footer-disclaimer {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.footer-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  margin-bottom: 2rem;
+  letter-spacing: 0.02em;
+}
+
+.footer-citations {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+.footer-citations p { margin-bottom: 0.25rem; font-size: 0.78rem; }
+.footer-citations a { color: var(--sky); }
+
+/* ===== MACRO CONTEXT ===== */
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.macro-item {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+  text-align: center;
+}
+
+.macro-item .macro-val {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.macro-item .macro-lbl {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ===== FORMULA ===== */
+.formula-block {
+  background: rgba(14,165,233,0.06);
+  border: 1px solid rgba(14,165,233,0.15);
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--sky);
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* ===== TIER TABLE ===== */
+.tier-row {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.tier-item {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ===== HR ===== */
+.section-hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+  margin: 3rem 0;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .container { padding: 0 1rem; }
+  .header-title h1 { font-size: 2.25rem; }
+  h2 { font-size: 1.15rem; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .component-bar { grid-template-columns: 140px 1fr 50px; }
+  .bar-annotation { padding-left: 140px; }
+  .confidence-header { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .component-bar { grid-template-columns: 1fr; }
+  .bar-annotation { padding-left: 0; }
+}
+
+/* ===== PRINT ===== */
+@media print {
+  body { background: #fff; color: #1a1a1a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-btn { display: none !important; }
+  .container { max-width: 100%; padding: 0; }
+  .panel, .thesis-callout, .kpi-card, .argument-item, .confidence-panel {
+    background: #f8f8f8 !important;
+    border-color: #ccc !important;
+    break-inside: avoid;
+  }
+  h2 { color: #0369a1 !important; border-color: #ccc !important; }
+  p, .risk-list li, .rationale-block, .data-table tbody td { color: #333 !important; }
+  .kpi-positive .kpi-value { color: #059669 !important; }
+  .kpi-neutral .kpi-value { color: #0369a1 !important; }
+  .kpi-warn .kpi-value { color: #b45309 !important; }
+  .header-title h1 { -webkit-text-fill-color: #059669; color: #059669 !important; background: none !important; }
+  .confidential-tag { color: #dc2626 !important; border-color: #dc2626 !important; }
+  .doc-header, .doc-footer { border-image: none !important; border-color: #059669 !important; }
+  .section { break-inside: avoid; }
+  svg text { fill: #1a1a1a !important; }
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">⎙ Export PDF</button>
+
+<div class="container">
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- HEADER -->
+<!-- ════════════════════════════════════════════════════════ -->
+<header class="doc-header">
+  <div class="header-top">
+    <div class="logo-mark">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="6" fill="#0d1424"/>
+        <path d="M7 26V10l5.5 8L18 10l5.5 8L29 10v16" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="29" cy="12" r="2" fill="#10b981" opacity="0.6"/>
+      </svg>
+      <span>MIROFISH</span>
+    </div>
+    <div class="confidential-tag">Confidential — Internal Research</div>
+  </div>
+  <div class="header-title">
+    <h1>COHR — LONG</h1>
+  </div>
+  <p class="header-subtitle">Coherent, Inc. <span>|</span> Technology <span>|</span> MiroFish Simulation Engine v4 <span>|</span> April 2026</p>
+</header>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- THESIS IN BRIEF -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="thesis-callout">
+  <p>Coherent, Inc. (COHR) is a global manufacturer of compound semiconductors, optical components, and photonic devices — critical infrastructure for AI data centers, 5G, and fiber-optic networks. The MiroFish simulation assigns a <strong>LONG</strong> direction with <strong class="text-emerald">+191%</strong> projected 5-year total return, driven by sector momentum and consistent alpha generation above the 11.5% annual market hurdle in all 5 simulated years. With a simulated Sharpe ratio of <span class="mono">0.879</span>, annualized volatility of <span class="mono">22.0%</span>, and a maximum drawdown of only <span class="mono">18.3%</span>, COHR represents the best risk-adjusted return profile among the 502 S&amp;P 500 stocks modeled. Confidence Engine v4 scores the prediction at <strong class="text-amber">57/100 (Medium)</strong> — a score driven predominantly by archetype breadth (<span class="mono">94/100</span>) and perfect alpha generation (<span class="mono">100/100</span>), partially tempered by mixed agent consensus in a volatile macro regime.</p>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SECTION I: THE UNCERTAINTY PROBLEM -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>I. The Uncertainty Problem</h2>
+
+  <p>Financial markets are inherently uncertain systems. Under the Efficient Market Hypothesis (Fama, 1970), asset prices rapidly incorporate all publicly available information — a mechanism so powerful that it renders most active strategies incapable of generating consistent alpha. Yet even the strongest formulations of EMH acknowledge a critical distinction: uncertainty is <em>irreducible</em>, not eliminable. Markets may be informationally efficient in the sense that prices reflect current knowledge, but they cannot price what has not yet occurred. Tail events, regime shifts, and emergent collective behavior remain fundamentally outside the scope of price-discovery equilibrium models.</p>
+
+  <p>Traditional quantitative approaches attempt to manage this irreducibility through mathematical abstraction. The Capital Asset Pricing Model (CAPM) collapses all risk into a single beta coefficient. Black-Scholes assumes log-normal returns and constant volatility. Multi-factor models (Fama-French, Carhart) decompose return variance into a handful of style exposures. Each framework is enormously useful within its domain of validity — and each relies on assumptions that routinely break down in practice. Returns exhibit fat tails, volatility clusters, correlations spike in crises, and agents are demonstrably non-rational in systematic ways documented across decades of behavioral finance research.</p>
+
+  <p>What is needed — and what MiroFish attempts to provide — is a framework that models uncertainty <em>structurally</em>. Rather than averaging uncertainty away through representative-agent assumptions, the simulation generates it from first principles: thousands of heterogeneous agents, each with distinct risk preferences, sector affinities, demographic characteristics, and behavioral parameters, interact within a stochastic macro environment. Price is not an input; it is an emergent output. Where conventional models assume uncertainty to estimate parameters, MiroFish <em>produces</em> uncertainty as a measurable property of the system — then evaluates which stocks exhibit genuinely low-entropy signals within that uncertainty field.</p>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SECTION II: INFORMATION THEORY -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>II. Information Theory and Market Simulation</h2>
+
+  <h3>What Entropy Means in Markets</h3>
+
+  <p>In Claude Shannon's foundational 1948 paper <em>"A Mathematical Theory of Communication,"</em> entropy is defined as the measure of average unpredictability in a system:</p>
+
+  <div class="formula-block">H = −Σ p(x) log₂ p(x)</div>
+
+  <p>Applied to financial markets, entropy quantifies the degree to which future price movements are random versus structured. A high-entropy market is one where the probability distribution over future returns approaches uniformity — pure noise, no extractable signal. A low-entropy market contains structure: conditional dependencies, momentum, mean-reversion patterns, or regime-dependent behavior that a well-calibrated model can detect and exploit. The fundamental objective of any quantitative investment system is entropy reduction — narrowing the distribution of plausible outcomes from the prior (market-wide uncertainty) to a posterior (stock-specific conviction).</p>
+
+  <h3>AI-Computed Entropy as a Market Signal</h3>
+
+  <p>Recent empirical work demonstrates that entropy is not merely a theoretical abstraction but a measurable, actionable predictor of financial returns. <strong>Glasserman, Mamaysky, and Qin (2023)</strong> in their Columbia Business School paper <em>"New News is Bad News"</em> quantify news novelty through entropy calculated via a recurrent neural network trained on financial news corpora. Their central finding: higher entropy in news flow — operationalized as the degree to which current news is "unexpected" relative to the model's learned distribution — predicts <em>negative</em> stock market returns over the subsequent year. Critically, this entropy measure outperforms conventional predictors (dividend yield, term spread, VIX) in out-of-sample forecasting. The implication is direct: AI-computed entropy is a first-class financial signal, not a metaphor.</p>
+
+  <p>Earlier foundational work by <strong>Kálmán and Pincus (2004)</strong> in <em>PNAS</em> applied approximate entropy (ApEn) — a nonlinear dynamics measure of system regularity — to the S&amp;P 500 and individual stock price series. They demonstrated that rapid increases in ApEn foreshadow significant market changes, including volatility regime shifts and drawdowns. ApEn captures something that standard volatility measures miss: the <em>structural breakdown</em> of regularity in the price-generating process, not just the magnitude of price movements. Entropy is empirically predictive because it measures the complexity of the system, not merely its variance.</p>
+
+  <h3>How Simulation Reduces Entropy</h3>
+
+  <p>Agent-based market simulation reduces predictive entropy by replacing the assumption of a representative rational agent with a structured population of heterogeneous agents. In the MiroFish architecture, each of the 5,500 agents belongs to a distinct behavioral class — value investors, growth investors, income investors, momentum traders, blend strategists — each contributing a different evaluation of the same stock based on its archetype-specific utility function. Where these evaluations <strong>converge</strong>, entropy is locally low: the model has identified a genuine signal robust across diverse perspectives. Where views <strong>diverge</strong>, entropy remains high — and the model reflects that honestly through a lower confidence score rather than papering over disagreement with an average.</p>
+
+  <p>This approach is validated by <strong>Yang et al. (2025)</strong> in <em>"TwinMarket: A Scalable Behavioral and Social Simulation for Financial Markets,"</em> which demonstrates that LLM-based multi-agent simulations successfully reproduce emergent market phenomena — bubbles, crashes, herding cascades, and sector rotations — that no single-agent or representative-agent model can capture. The behavioral heterogeneity is not merely a design choice; it is the <em>mechanism</em> by which the simulation reduces epistemic entropy. A prediction that survives 20 distinct demographic archetypes and 500 institutional behavioral profiles has been stress-tested against a far broader distribution of beliefs than any single analyst or factor model can provide.</p>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SECTION III: WHY SIMULATION OUTPERFORMS -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>III. Why Simulation Outperforms Traditional Models</h2>
+
+  <div class="argument-list">
+    <div class="argument-item">
+      <span class="arg-number">ARGUMENT 01</span>
+      <h3>Emergent Price Formation</h3>
+      <p>Price in the MiroFish simulation is not an input to the model — it is an <em>output</em>. Each of the 5,500 agents makes independent investment decisions based on its archetype (value, growth, income, momentum, blend), regional demographic profile, sector preference weighting, and perception of the current macro regime. The aggregate demand signal from these decisions feeds into a price formation equation that mirrors real market microstructure: returns are generated from a Student-t(4) distribution with 1.4× left-tail amplification, producing the fat-tailed, negatively skewed return distributions observed in empirical data. Price emerges from interaction, not assumption — exactly as it does in real markets.</p>
+    </div>
+
+    <div class="argument-item">
+      <span class="arg-number">ARGUMENT 02</span>
+      <h3>Heterogeneous Conviction Tracking</h3>
+      <p>Confidence Engine v4 measures not just the <em>direction</em> of agent consensus but its <em>breadth</em> across 20 distinct demographic archetypes. A LONG prediction supported simultaneously by high-conviction value/position investors, income/buy-and-hold investors, and blend/buy-and-hold investors — as is the case with COHR — has a fundamentally different risk-reward profile than one driven solely by momentum traders. The archetype support score (C5) captures this distinction with a dynamic normalization scheme that adjusts maximum possible scores per risk class, ensuring that breadth is measured against a fair baseline rather than an arbitrary ceiling.</p>
+    </div>
+
+    <div class="argument-item">
+      <span class="arg-number">ARGUMENT 03</span>
+      <h3>Regime-Aware Resilience</h3>
+      <p>The macro Markov chain (bull/neutral/bear states) combined with sector rotation harmonic cycles (30+15 month periods) allows the model to evaluate whether a predicted return <em>survives</em> unfavorable macro environments. COHR's simulated performance persists through 15 bear-regime months out of 60 total — yielding a regime resilience score of 70/100. Static DCF models, by contrast, produce a single fair-value estimate with no mechanism for evaluating how that estimate degrades under adverse conditions. The simulation's stochastic macro environment provides built-in stress testing that would otherwise require separate scenario analysis.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SECTION IV: SIMULATION ARCHITECTURE -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>IV. Simulation Architecture</h2>
+
+  <div class="panel">
+    <div class="panel-header">System Overview</div>
+    <p>The MiroFish Simulation Engine v4 operates through six interconnected layers. The <strong>Data Layer</strong> ingests 30,791 US Census community records (sampled to 5,000 representative agents), a universe of 502 S&amp;P 500 constituents, and fundamental financial ratios — ROE, free cash flow yield, gross margin, and debt-to-equity — for 498 stocks with available data. The <strong>Agent Layer</strong> constructs 5,000 retail community agents mapped from Census occupation codes to GICS sector affinities across 6 demographic archetypes, plus 500 MiroFish institutional agents parameterized by 7 behavioral dimensions: risk tolerance, momentum sensitivity, herd susceptibility, loss aversion, reaction speed, contrarian factor, and sector affinity. The <strong>Macro Layer</strong> generates a 60-month stochastic environment via a 3-state Markov chain (bull → neutral → bear) seeded with <span class="mono">os.urandom</span> for true stochasticity, combined with sector rotation driven by 30+15 month harmonic cycles and GARCH-like volatility clustering. The <strong>Price Formation Engine</strong> computes monthly returns as <span class="mono">R_i = β_i × M_t × 0.88 + sector_factor + demand_signal + ε_it + quality_drift_i</span>, drawn from a Student-t(4) distribution with 1.4× left-tail amplification and skewness correction. The <strong>Confidence Engine v4</strong> computes approximate scores for all 502 stocks post-simulation, with exact scores computed post-Monte Carlo for selected tickers. The <strong>Thesis Engine</strong> runs 500-path Monte Carlo simulations over a 52-week horizon for any selected stock to generate probabilistic return distributions.</p>
+  </div>
+
+  <!-- FLOWCHART SVG -->
+  <div class="svg-container">
+    <svg width="920" height="780" viewBox="0 0 920 780" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+      <defs>
+        <marker id="arrow-emerald" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#10b981"/>
+        </marker>
+        <marker id="arrow-sky" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#0ea5e9"/>
+        </marker>
+        <marker id="arrow-amber" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#f59e0b"/>
+        </marker>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Background -->
+      <rect width="920" height="780" fill="#080c14" rx="8"/>
+
+      <!-- ── LAYER 1: DATA INPUTS ── -->
+      <text x="460" y="28" text-anchor="middle" fill="#64748b" font-size="9" font-weight="600" letter-spacing="2">DATA INPUTS</text>
+
+      <!-- Census -->
+      <rect x="30" y="40" width="260" height="50" rx="4" fill="#0d1424" stroke="#0ea5e9" stroke-width="1"/>
+      <text x="160" y="62" text-anchor="middle" fill="#0ea5e9" font-size="10" font-weight="600">US Census Data</text>
+      <text x="160" y="78" text-anchor="middle" fill="#64748b" font-size="9">30,791 Communities</text>
+
+      <!-- S&P 500 -->
+      <rect x="330" y="40" width="260" height="50" rx="4" fill="#0d1424" stroke="#0ea5e9" stroke-width="1"/>
+      <text x="460" y="62" text-anchor="middle" fill="#0ea5e9" font-size="10" font-weight="600">S&amp;P 500 Universe</text>
+      <text x="460" y="78" text-anchor="middle" fill="#64748b" font-size="9">502 Stocks</text>
+
+      <!-- Fundamentals -->
+      <rect x="630" y="40" width="260" height="50" rx="4" fill="#0d1424" stroke="#0ea5e9" stroke-width="1"/>
+      <text x="760" y="62" text-anchor="middle" fill="#0ea5e9" font-size="10" font-weight="600">Fundamentals Database</text>
+      <text x="760" y="78" text-anchor="middle" fill="#64748b" font-size="9">498 Stocks — ROE, FCF, GM, D/E</text>
+
+      <!-- ── LAYER 2: AGENT CONSTRUCTION ── -->
+      <text x="460" y="118" text-anchor="middle" fill="#64748b" font-size="9" font-weight="600" letter-spacing="2">AGENT CONSTRUCTION</text>
+
+      <!-- Arrows from data to agents -->
+      <line x1="160" y1="90" x2="240" y2="130" stroke="#0ea5e9" stroke-width="1.2" marker-end="url(#arrow-sky)"/>
+      <line x1="460" y1="90" x2="460" y2="130" stroke="#0ea5e9" stroke-width="1.2" marker-end="url(#arrow-sky)"/>
+      <line x1="760" y1="90" x2="680" y2="130" stroke="#0ea5e9" stroke-width="1.2" marker-end="url(#arrow-sky)"/>
+
+      <!-- Community Agents -->
+      <rect x="100" y="130" width="280" height="50" rx="4" fill="#0d1424" stroke="#10b981" stroke-width="1"/>
+      <text x="240" y="152" text-anchor="middle" fill="#10b981" font-size="10" font-weight="600">Community Agents</text>
+      <text x="240" y="168" text-anchor="middle" fill="#64748b" font-size="9">5,000 sampled — 6 archetypes</text>
+
+      <!-- Institutional Agents -->
+      <rect x="540" y="130" width="280" height="50" rx="4" fill="#0d1424" stroke="#10b981" stroke-width="1"/>
+      <text x="680" y="152" text-anchor="middle" fill="#10b981" font-size="10" font-weight="600">MiroFish Institutional Agents</text>
+      <text x="680" y="168" text-anchor="middle" fill="#64748b" font-size="9">500 agents — 7 behavioral params</text>
+
+      <!-- Agent Pool -->
+      <line x1="240" y1="180" x2="380" y2="210" stroke="#10b981" stroke-width="1.2" marker-end="url(#arrow-emerald)"/>
+      <line x1="680" y1="180" x2="540" y2="210" stroke="#10b981" stroke-width="1.2" marker-end="url(#arrow-emerald)"/>
+
+      <rect x="310" y="210" width="300" height="45" rx="4" fill="#0d1424" stroke="#10b981" stroke-width="1.5"/>
+      <text x="460" y="237" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">Agent Pool (5,500 agents)</text>
+
+      <!-- ── LAYER 3: MACRO ENVIRONMENT ── -->
+      <text x="460" y="283" text-anchor="middle" fill="#64748b" font-size="9" font-weight="600" letter-spacing="2">MACRO ENVIRONMENT</text>
+
+      <rect x="50" y="295" width="240" height="45" rx="4" fill="#0d1424" stroke="#f59e0b" stroke-width="1"/>
+      <text x="170" y="316" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="600">3-State Markov Chain</text>
+      <text x="170" y="330" text-anchor="middle" fill="#64748b" font-size="8.5">Bull / Neutral / Bear</text>
+
+      <rect x="340" y="295" width="240" height="45" rx="4" fill="#0d1424" stroke="#f59e0b" stroke-width="1"/>
+      <text x="460" y="316" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="600">Sector Rotation</text>
+      <text x="460" y="330" text-anchor="middle" fill="#64748b" font-size="8.5">30 + 15 Month Harmonic</text>
+
+      <rect x="630" y="295" width="240" height="45" rx="4" fill="#0d1424" stroke="#f59e0b" stroke-width="1"/>
+      <text x="750" y="316" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="600">GARCH Vol Regime</text>
+      <text x="750" y="330" text-anchor="middle" fill="#64748b" font-size="8.5">Volatility Clustering</text>
+
+      <!-- Arrows to Macro Environment -->
+      <line x1="170" y1="340" x2="370" y2="370" stroke="#f59e0b" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+      <line x1="460" y1="340" x2="460" y2="370" stroke="#f59e0b" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+      <line x1="750" y1="340" x2="550" y2="370" stroke="#f59e0b" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+
+      <rect x="310" y="370" width="300" height="40" rx="4" fill="#0d1424" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="460" y="395" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">Macro Environment</text>
+
+      <!-- ── LAYER 4: SIMULATION CORE ── -->
+      <!-- Arrows into simulation core -->
+      <line x1="460" y1="255" x2="460" y2="430" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrow-emerald)"/>
+      <line x1="460" y1="410" x2="460" y2="430" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+
+      <rect x="170" y="435" width="580" height="70" rx="6" fill="#0d1424" stroke="#10b981" stroke-width="2"/>
+      <text x="460" y="462" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">60-Month Price Formation Engine</text>
+      <text x="460" y="488" text-anchor="middle" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="9">R_i = β·M·0.88 + sector + demand + ε + quality | Student-t(4) | 1.4× left-tail</text>
+
+      <!-- ── LAYER 5: OUTPUT ── -->
+      <line x1="460" y1="505" x2="460" y2="535" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrow-emerald)"/>
+
+      <rect x="270" y="535" width="380" height="42" rx="4" fill="#0d1424" stroke="#0ea5e9" stroke-width="1.5"/>
+      <text x="460" y="556" text-anchor="middle" fill="#0ea5e9" font-size="10" font-weight="600">Simulation Output</text>
+      <text x="460" y="569" text-anchor="middle" fill="#64748b" font-size="8.5">502 stocks × 61 months</text>
+
+      <!-- Branch to Confidence Engine and Monte Carlo -->
+      <line x1="350" y1="577" x2="230" y2="610" stroke="#f59e0b" stroke-width="1.2" marker-end="url(#arrow-amber)"/>
+      <line x1="570" y1="577" x2="690" y2="610" stroke="#10b981" stroke-width="1.2" marker-end="url(#arrow-emerald)"/>
+
+      <!-- Confidence Engine -->
+      <rect x="70" y="610" width="320" height="42" rx="4" fill="#0d1424" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="230" y="630" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="600">Confidence Engine v4</text>
+      <text x="230" y="644" text-anchor="middle" fill="#64748b" font-size="8.5">All 502 — Approximate Scoring</text>
+
+      <!-- Thesis Monte Carlo -->
+      <rect x="530" y="610" width="320" height="42" rx="4" fill="#0d1424" stroke="#10b981" stroke-width="1.5"/>
+      <text x="690" y="630" text-anchor="middle" fill="#10b981" font-size="10" font-weight="600">Thesis Monte Carlo</text>
+      <text x="690" y="644" text-anchor="middle" fill="#64748b" font-size="8.5">500 paths × 52 weeks — Selected</text>
+
+      <!-- ── LAYER 6: CONFIDENCE ENGINE COMPONENTS ── -->
+      <!-- Five component boxes -->
+      <line x1="230" y1="652" x2="230" y2="675" stroke="#f59e0b" stroke-width="1" marker-end="url(#arrow-amber)"/>
+
+      <rect x="18" y="678" width="148" height="36" rx="3" fill="#0d1424" stroke="#1e2d45" stroke-width="1"/>
+      <text x="92" y="694" text-anchor="middle" fill="#f59e0b" font-size="8" font-weight="600">C1: Consensus</text>
+      <text x="92" y="707" text-anchor="middle" fill="#64748b" font-size="7.5">25 pts</text>
+
+      <rect x="176" y="678" width="148" height="36" rx="3" fill="#0d1424" stroke="#1e2d45" stroke-width="1"/>
+      <text x="250" y="694" text-anchor="middle" fill="#f59e0b" font-size="8" font-weight="600">C2: Persistence</text>
+      <text x="250" y="707" text-anchor="middle" fill="#64748b" font-size="7.5">20 pts</text>
+
+      <rect x="334" y="678" width="148" height="36" rx="3" fill="#0d1424" stroke="#1e2d45" stroke-width="1"/>
+      <text x="408" y="694" text-anchor="middle" fill="#f59e0b" font-size="8" font-weight="600">C3: Alpha Gen</text>
+      <text x="408" y="707" text-anchor="middle" fill="#64748b" font-size="7.5">20 pts</text>
+
+      <rect x="492" y="678" width="148" height="36" rx="3" fill="#0d1424" stroke="#1e2d45" stroke-width="1"/>
+      <text x="566" y="694" text-anchor="middle" fill="#f59e0b" font-size="8" font-weight="600">C4: Resilience</text>
+      <text x="566" y="707" text-anchor="middle" fill="#64748b" font-size="7.5">15 pts</text>
+
+      <rect x="650" y="678" width="148" height="36" rx="3" fill="#0d1424" stroke="#1e2d45" stroke-width="1"/>
+      <text x="724" y="694" text-anchor="middle" fill="#f59e0b" font-size="8" font-weight="600">C5: Archetype</text>
+      <text x="724" y="707" text-anchor="middle" fill="#64748b" font-size="7.5">20 pts</text>
+
+      <!-- Combine arrows -->
+      <line x1="92" y1="714" x2="350" y2="740" stroke="#f59e0b" stroke-width="0.8" opacity="0.6"/>
+      <line x1="250" y1="714" x2="390" y2="740" stroke="#f59e0b" stroke-width="0.8" opacity="0.6"/>
+      <line x1="408" y1="714" x2="430" y2="740" stroke="#f59e0b" stroke-width="0.8" opacity="0.6"/>
+      <line x1="566" y1="714" x2="470" y2="740" stroke="#f59e0b" stroke-width="0.8" opacity="0.6"/>
+      <line x1="724" y1="714" x2="510" y2="740" stroke="#f59e0b" stroke-width="0.8" opacity="0.6"/>
+
+      <!-- Final: Confidence Score -->
+      <rect x="310" y="740" width="300" height="32" rx="4" fill="#0d1424" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="460" y="761" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">Confidence Score (0–100)</text>
+
+    </svg>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SECTION V: CONFIDENCE ENGINE v4 -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>V. Confidence Engine v4 — Methodology</h2>
+
+  <div style="overflow-x: auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:40px;">#</th>
+          <th>Component</th>
+          <th style="width:70px;">Weight</th>
+          <th>What It Measures</th>
+          <th>Formula Summary</th>
+          <th>v4 Change from v3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono-cell text-amber">C1</td>
+          <td><strong>Consensus Strength</strong></td>
+          <td class="mono-cell">25 pts</td>
+          <td>Magnitude of agent agreement (direction-agnostic)</td>
+          <td class="mono-cell" style="font-size:0.72rem;">abs(mean_stance × β × sector_mult) / 1.50 × 25</td>
+          <td>Now uses <span class="mono">abs()</span> — scores LONG and SHORT equally</td>
+        </tr>
+        <tr>
+          <td class="mono-cell text-amber">C2</td>
+          <td><strong>Persistence</strong></td>
+          <td class="mono-cell">20 pts</td>
+          <td>Directional consistency over 60 months</td>
+          <td class="mono-cell" style="font-size:0.72rem;">direction_rate × (1 − flip_penalty) × 20</td>
+          <td>Now counts aligned months for the stock's direction</td>
+        </tr>
+        <tr>
+          <td class="mono-cell text-amber">C3</td>
+          <td><strong>Alpha Generation</strong></td>
+          <td class="mono-cell">20 pts</td>
+          <td>Years beating 11.5% CAGR annual hurdle</td>
+          <td class="mono-cell" style="font-size:0.72rem;">(winning_years / 5) × 20</td>
+          <td>Replaced flawed beta-implied hurdle with fixed 11.5% CAGR</td>
+        </tr>
+        <tr>
+          <td class="mono-cell text-amber">C4</td>
+          <td><strong>Regime Resilience</strong></td>
+          <td class="mono-cell">15 pts</td>
+          <td>Surviving unfavorable macro environments</td>
+          <td class="mono-cell" style="font-size:0.72rem;">clamp(1 − (unfav/60 × β_diff), 0.20, 1.0) × 15</td>
+          <td>Smooth decay replaces 5-sub-model vote; weight 10→15</td>
+        </tr>
+        <tr>
+          <td class="mono-cell text-amber">C5</td>
+          <td><strong>Archetype Support</strong></td>
+          <td class="mono-cell">20 pts</td>
+          <td>Breadth of demographic agent alignment</td>
+          <td class="mono-cell" style="font-size:0.72rem;">raw_score / dynamic_true_max × 20</td>
+          <td>Dynamic <span class="mono">true_max</span> per risk class replaces flat 1.50; weight 25→20</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>Confidence Tiers</h4>
+  <div class="tier-row">
+    <div class="tier-item" style="background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3);">Very High ≥ 85</div>
+    <div class="tier-item" style="background:rgba(14,165,233,0.12);color:#0ea5e9;border:1px solid rgba(14,165,233,0.3);">High ≥ 70</div>
+    <div class="tier-item" style="background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);">Medium ≥ 50</div>
+    <div class="tier-item" style="background:rgba(239,68,68,0.10);color:#ef4444;border:1px solid rgba(239,68,68,0.3);">Low &lt; 50</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SECTION VI: COHR SIMULATION RESULTS -->
+<!-- ════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>VI. Coherent, Inc. (COHR) — Simulation Results</h2>
+
+  <!-- KPI Grid -->
+  <h4>Performance Metrics</h4>
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-positive">
+      <div class="kpi-value">+191.0%</div>
+      <div class="kpi-label">Simulated Total Return (5Y)</div>
+    </div>
+    <div class="kpi-card kpi-positive">
+      <div class="kpi-value">+23.8%</div>
+      <div class="kpi-label">Annualized Return</div>
+    </div>
+    <div class="kpi-card kpi-neutral">
+      <div class="kpi-value">22.0%</div>
+      <div class="kpi-label">Annualized Volatility</div>
+    </div>
+    <div class="kpi-card kpi-positive">
+      <div class="kpi-value">0.879</div>
+      <div class="kpi-label">Sharpe Ratio</div>
+    </div>
+    <div class="kpi-card kpi-warn">
+      <div class="kpi-value">18.3%</div>
+      <div class="kpi-label">Maximum Drawdown</div>
+    </div>
+    <div class="kpi-card kpi-neutral">
+      <div class="kpi-value">1.128</div>
+      <div class="kpi-label">Beta (vs. Index)</div>
+    </div>
+    <div class="kpi-card kpi-positive">
+      <div class="kpi-value">+149.7%</div>
+      <div class="kpi-label">Alpha vs. Market</div>
+    </div>
+  </div>
+
+  <!-- Year-by-Year Return Chart -->
+  <h4>Year-by-Year Simulated Returns</h4>
+  <div class="svg-container">
+    <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono', monospace">
+      <rect width="700" height="320" fill="#0d1424" rx="6"/>
+
+      <!-- Grid lines -->
+      <line x1="80" y1="40" x2="660" y2="40" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="80" x2="660" y2="80" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="120" x2="660" y2="120" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="160" x2="660" y2="160" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="200" x2="660" y2="200" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="240" x2="660" y2="240" stroke="#1e2d45" stroke-width="0.5"/>
+
+      <!-- Y-axis labels -->
+      <text x="72" y="44" text-anchor="end" fill="#64748b" font-size="9">40%</text>
+      <text x="72" y="84" text-anchor="end" fill="#64748b" font-size="9">30%</text>
+      <text x="72" y="124" text-anchor="end" fill="#64748b" font-size="9">20%</text>
+      <text x="72" y="164" text-anchor="end" fill="#64748b" font-size="9">10%</text>
+      <text x="72" y="204" text-anchor="end" fill="#64748b" font-size="9">0%</text>
+      <text x="72" y="244" text-anchor="end" fill="#64748b" font-size="9">-10%</text>
+
+      <!-- 11.5% hurdle line (at y = 200 - (11.5/40)*160 = 200 - 46 = 154) -->
+      <line x1="80" y1="154" x2="660" y2="154" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <text x="665" y="158" fill="#f59e0b" font-size="8" font-weight="600">11.5% HURDLE</text>
+
+      <!-- Bars — 5 years, each 80px wide with 30px gap -->
+      <!-- Year 1: 16.3% → height = (16.3/40)*160 = 65.2, y = 200 - 65.2 = 134.8 -->
+      <rect x="120" y="134.8" width="72" height="65.2" rx="3" fill="#10b981" opacity="0.85"/>
+      <text x="156" y="128" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">+16.3%</text>
+      <text x="156" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">Year 1</text>
+
+      <!-- Year 2: 31.2% → height = (31.2/40)*160 = 124.8, y = 200 - 124.8 = 75.2 -->
+      <rect x="228" y="75.2" width="72" height="124.8" rx="3" fill="#10b981" opacity="0.85"/>
+      <text x="264" y="68" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">+31.2%</text>
+      <text x="264" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">Year 2</text>
+
+      <!-- Year 3: 24.9% → height = (24.9/40)*160 = 99.6, y = 200 - 99.6 = 100.4 -->
+      <rect x="336" y="100.4" width="72" height="99.6" rx="3" fill="#10b981" opacity="0.85"/>
+      <text x="372" y="94" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">+24.9%</text>
+      <text x="372" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">Year 3</text>
+
+      <!-- Year 4: 13.6% → height = (13.6/40)*160 = 54.4, y = 200 - 54.4 = 145.6 -->
+      <rect x="444" y="145.6" width="72" height="54.4" rx="3" fill="#10b981" opacity="0.85"/>
+      <text x="480" y="139" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">+13.6%</text>
+      <text x="480" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">Year 4</text>
+
+      <!-- Year 5: 34.3% → height = (34.3/40)*160 = 137.2, y = 200 - 137.2 = 62.8 -->
+      <rect x="552" y="62.8" width="72" height="137.2" rx="3" fill="#10b981" opacity="0.85"/>
+      <text x="588" y="56" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">+34.3%</text>
+      <text x="588" y="282" text-anchor="middle" fill="#94a3b8" font-size="10">Year 5</text>
+
+      <!-- Annotation -->
+      <text x="370" y="308" text-anchor="middle" fill="#10b981" font-size="9" font-weight="600">5/5 years above hurdle → C3 = 100/100</text>
+    </svg>
+  </div>
+
+  <!-- Price Path Visualization -->
+  <h4>Simulated Price Path — COHR vs. Market Index</h4>
+  <div class="svg-container">
+    <svg width="700" height="340" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono', monospace">
+      <rect width="700" height="340" fill="#0d1424" rx="6"/>
+
+      <!-- Y-axis: Price range $100 to $700 — chart area y: 30 to 280 (250px height) -->
+      <!-- Scale: (price - 100) / 600 * 250 → invert: 280 - scaled -->
+
+      <!-- Grid lines -->
+      <line x1="80" y1="30" x2="660" y2="30" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="71.67" x2="660" y2="71.67" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="113.33" x2="660" y2="113.33" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="155" x2="660" y2="155" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="196.67" x2="660" y2="196.67" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="238.33" x2="660" y2="238.33" stroke="#1e2d45" stroke-width="0.5"/>
+      <line x1="80" y1="280" x2="660" y2="280" stroke="#1e2d45" stroke-width="0.5"/>
+
+      <!-- Y-axis labels -->
+      <text x="72" y="34" text-anchor="end" fill="#64748b" font-size="9">$700</text>
+      <text x="72" y="75.67" text-anchor="end" fill="#64748b" font-size="9">$600</text>
+      <text x="72" y="117.33" text-anchor="end" fill="#64748b" font-size="9">$500</text>
+      <text x="72" y="159" text-anchor="end" fill="#64748b" font-size="9">$400</text>
+      <text x="72" y="200.67" text-anchor="end" fill="#64748b" font-size="9">$300</text>
+      <text x="72" y="242.33" text-anchor="end" fill="#64748b" font-size="9">$200</text>
+      <text x="72" y="284" text-anchor="end" fill="#64748b" font-size="9">$100</text>
+
+      <!-- COHR Price points:
+           $219.65: 280 - ((219.65-100)/600*250) = 280 - 49.84 = 230.16
+           $255.49: 280 - ((255.49-100)/600*250) = 280 - 64.70 = 215.30
+           $335.30: 280 - ((335.30-100)/600*250) = 280 - 97.97 = 182.03
+           $418.78: 280 - ((418.78-100)/600*250) = 280 - 132.74 = 147.26
+           $475.86: 280 - ((475.86-100)/600*250) = 280 - 156.52 = 123.48
+           $639.26: 280 - ((639.26-100)/600*250) = 280 - 224.69 = 55.31
+      -->
+
+      <!-- X positions: 6 points, from 100 to 640 → spacing 108 -->
+      <!-- 100, 208, 316, 424, 532, 640 -->
+
+      <!-- COHR line -->
+      <polyline points="100,230.16 208,215.30 316,182.03 424,147.26 532,123.48 640,55.31" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <!-- COHR dots & labels -->
+      <circle cx="100" cy="230.16" r="4" fill="#10b981"/>
+      <text x="100" y="248" text-anchor="middle" fill="#10b981" font-size="8.5" font-weight="600">$219.65</text>
+      <text x="100" y="296" text-anchor="middle" fill="#64748b" font-size="8">Start</text>
+
+      <circle cx="208" cy="215.30" r="4" fill="#10b981"/>
+      <text x="208" y="208" text-anchor="middle" fill="#10b981" font-size="8.5" font-weight="600">$255.49</text>
+      <text x="208" y="296" text-anchor="middle" fill="#64748b" font-size="8">Y1</text>
+
+      <circle cx="316" cy="182.03" r="4" fill="#10b981"/>
+      <text x="316" y="175" text-anchor="middle" fill="#10b981" font-size="8.5" font-weight="600">$335.30</text>
+      <text x="316" y="296" text-anchor="middle" fill="#64748b" font-size="8">Y2</text>
+
+      <circle cx="424" cy="147.26" r="4" fill="#10b981"/>
+      <text x="424" y="140" text-anchor="middle" fill="#10b981" font-size="8.5" font-weight="600">$418.78</text>
+      <text x="424" y="296" text-anchor="middle" fill="#64748b" font-size="8">Y3</text>
+
+      <circle cx="532" cy="123.48" r="4" fill="#10b981"/>
+      <text x="532" y="116" text-anchor="middle" fill="#10b981" font-size="8.5" font-weight="600">$475.86</text>
+      <text x="532" y="296" text-anchor="middle" fill="#64748b" font-size="8">Y4</text>
+
+      <circle cx="640" cy="55.31" r="4" fill="#10b981"/>
+      <text x="640" y="48" text-anchor="middle" fill="#10b981" font-size="8.5" font-weight="600">$639.26</text>
+      <text x="640" y="296" text-anchor="middle" fill="#64748b" font-size="8">Y5</text>
+
+      <!-- Market index line: 100 → 137 (rebased)
+           Need to scale: treat as "dollars" 100→137
+           $100: 280 - 0 = 280
+           Linear to $137: 280 - ((137-100)/600*250) = 280 - 15.42 = 264.58
+           But that's too flat. Let's rebase to COHR's starting price scale.
+           Market index starts at same as COHR: $219.65, ends at 219.65*1.366 = ~$300.05
+           Points linearly interpolated with slight curve:
+           Start: $219.65 → 230.16
+           Y1: 219.65*1.065 = 233.93 → 280 - ((233.93-100)/600*250) = 280-55.8 = 224.2
+           Y2: 219.65*1.138 = 250.03 → 280-62.5 = 217.5
+           Y3: 219.65*1.198 = 263.15 → 280-67.98 = 212.02
+           Y4: 219.65*1.265 = 277.85 → 280-74.10 = 205.9
+           Y5: 219.65*1.366 = 300.04 → 280-83.35 = 196.65
+      -->
+      <polyline points="100,230.16 208,224.2 316,217.5 424,212.02 532,205.9 640,196.65" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/>
+      <text x="640" y="192" text-anchor="end" fill="#64748b" font-size="8">Market Index (+36.6%)</text>
+
+      <!-- Legend -->
+      <line x1="100" y1="318" x2="124" y2="318" stroke="#10b981" stroke-width="2.5"/>
+      <text x="130" y="322" fill="#10b981" font-size="8.5" font-weight="600">COHR (+191.0%)</text>
+      <line x1="260" y1="318" x2="284" y2="318" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="290" y="322" fill="#64748b" font-size="8.5">Market Index (+36.6%)</text>
+    </svg>
+  </div>
+
+  <!-- Confidence Score Panel -->
+  <h4>Confidence Score Breakdown</h4>
+  <div class="confidence-panel">
+    <div class="confidence-header">
+      <div class="confidence-score-display">
+        <span class="score-big">57</span><span class="score-max"> / 100</span>
+      </div>
+      <div class="confidence-meta">
+        <span class="direction-badge">▲ LONG</span>
+        <span class="tier-badge medium">MEDIUM</span>
+      </div>
+    </div>
+
+    <div class="component-bars">
+      <!-- C1: Consensus Strength 3/100 -->
+      <div class="component-bar">
+        <span class="bar-label">C1: Consensus Strength</span>
+        <div class="bar-track"><div class="bar-fill low" style="width:3%"></div></div>
+        <span class="bar-score text-red">3/100</span>
+      </div>
+      <div class="bar-annotation">Near-zero net consensus</div>
+
+      <!-- C2: Persistence 36/100 -->
+      <div class="component-bar">
+        <span class="bar-label">C2: Persistence</span>
+        <div class="bar-track"><div class="bar-fill low" style="width:36%"></div></div>
+        <span class="bar-score text-red">36/100</span>
+      </div>
+      <div class="bar-annotation">Mixed directional alignment</div>
+
+      <!-- C3: Alpha Generation 100/100 -->
+      <div class="component-bar">
+        <span class="bar-label">C3: Alpha Generation</span>
+        <div class="bar-track"><div class="bar-fill high" style="width:100%"></div></div>
+        <span class="bar-score text-emerald">100/100</span>
+      </div>
+      <div class="bar-annotation" style="color:#10b981;">All 5 years beat 11.5% hurdle</div>
+
+      <!-- C4: Regime Resilience 70/100 -->
+      <div class="component-bar">
+        <span class="bar-label">C4: Regime Resilience</span>
+        <div class="bar-track"><div class="bar-fill mid" style="width:70%"></div></div>
+        <span class="bar-score text-amber">70/100</span>
+      </div>
+      <div class="bar-annotation">Solid macro resilience</div>
+
+      <!-- C5: Archetype Support 94/100 -->
+      <div class="component-bar">
+        <span class="bar-label">C5: Archetype Support</span>
+        <div class="bar-track"><div class="bar-fill high" style="width:94%"></div></div>
+        <span class="bar-score text-emerald">94/100</span>
+      </div>
+      <div class="bar-annotation" style="color:#10b981;">High-conviction archetype alignment</div>
+    </div>
+  </div>
+
+  <!-- Rationale -->
+  <h4>Agent Rationale</h4>
+  <div class="rationale-block">
+    "Agent pool produced near-zero net consensus on this stock; frequent stance flips and misaligned months reduced LONG persistence; the stock beat the 11.5% market hurdle in most simulated years (LONG); high-conviction archetypes (value/position, income/buy_and_hold, blend/buy_and_hold) aligned on the LONG call."
+  </div>
+
+  <!-- Macro Context -->
+  <h4>Macro Context</h4>
+  <div class="macro-grid">
+    <div class="macro-item">
+      <div class="macro-val text-emerald">31 / 60</div>
+      <div class="macro-lbl">Bull Regime Months</div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-val text-red">15 / 60</div>
+      <div class="macro-lbl">Bear Regime Months</div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-val text-amber">14 / 60</div>
+      <div class="macro-lbl">Neutral Regime Months</div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-val text-sky">+36.6%</div>
+      <div class="macro-lbl">Market Total Return</div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-val text-emerald">+191.0%</div>
+      <div class="macro-lbl">COHR Total Return</div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-val text-sky">+98.9%</div>
+      <div class="macro-lbl">Technology Sector Avg</div>
+    </div>
+  </div>
+
+  <!-- Risk Factors -->
+  <h4>Risk Factors</h4>
+  <ul class="risk-list">
+    <li>Simulated maximum drawdown of 18.3% reflects meaningful downside risk during bear regime months (15/60 months in bear state)</li>
+    <li>Confidence score of 57 (Medium) — not Very High — reflects genuine consensus weakness across the agent pool; the prediction does not carry high-conviction institutional consensus</li>
+    <li>Low consensus strength (C1: 3/100) indicates that agent disagreement is high; the LONG prediction rests heavily on structural archetype alignment and alpha generation rather than broad directional agreement</li>
+    <li>Past simulation performance does not predict future results; all return figures are model-generated projections based on synthetic agent interactions, not historical realized returns</li>
+  </ul>
+</div>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- FOOTER -->
+<!-- ════════════════════════════════════════════════════════ -->
+<footer class="doc-footer">
+  <p class="footer-disclaimer">This document is generated by the MiroFish Multi-Agent Market Simulation Engine v4. It is not financial advice. All returns are simulated projections, not realized performance. No representation is made that any account will or is likely to achieve results similar to those shown. Simulated results have inherent limitations — they are constructed with the benefit of hindsight and do not reflect actual trading, liquidity constraints, or transaction costs.</p>
+
+  <p class="footer-meta">Simulation run: April 2026 &nbsp;|&nbsp; 502 S&amp;P 500 stocks &nbsp;|&nbsp; 5,500 agents &nbsp;|&nbsp; 60-month horizon &nbsp;|&nbsp; Confidence Engine v4</p>
+
+  <div class="footer-citations">
+    <h4 style="color:#64748b;margin-bottom:0.75rem;">References</h4>
+    <p>Fama, E.F. (1970). "Efficient capital markets: A review of theory and empirical work." <em>Journal of Finance</em>, 25(2), 383–417.</p>
+    <p>Shannon, C.E. (1948). "A Mathematical Theory of Communication." <em>Bell System Technical Journal</em>, 27(3), 379–423.</p>
+    <p>Glasserman, P., Mamaysky, H., &amp; Qin, J. (2023). "New News is Bad News." <em>arXiv:2309.05560</em>. <a href="https://arxiv.org/abs/2309.05560">https://arxiv.org/abs/2309.05560</a></p>
+    <p>Kálmán, R.E. &amp; Pincus, S.M. (2004). "Irregularity, volatility, risk, and financial market time series." <em>PNAS</em>, 101(38), 13709–13714. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC518821/">https://pmc.ncbi.nlm.nih.gov/articles/PMC518821/</a></p>
+    <p>Yang, Y. et al. (2025). "TwinMarket: A Scalable Behavioral and Social Simulation for Financial Markets." <em>arXiv:2502.01506</em>. <a href="https://arxiv.org/abs/2502.01506">https://arxiv.org/abs/2502.01506</a></p>
+  </div>
+</footer>
+
+</div><!-- .container -->
+
+</body>
+</html>

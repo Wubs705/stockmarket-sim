@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Claude local settings (may contain tokens/paths)
+.claude/settings.local.json
+.claude/launch.json
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.next/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
